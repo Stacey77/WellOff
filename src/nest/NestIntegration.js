@@ -148,8 +148,8 @@ export class NestIntegration {
     this.registerCoreServices();
     
     // Initialize all modules
-    for (const module of this.modules) {
-      await this.initializeModule(module);
+    for (const mod of this.modules) {
+      await this.initializeModule(mod);
     }
     
     this.initialized = true;
@@ -178,10 +178,10 @@ export class NestIntegration {
    * Initialize a module and its dependencies
    */
   async initializeModule(moduleClass) {
-    const module = new moduleClass();
-    
+    const mod = new moduleClass();
+
     // Register providers
-    for (const provider of module.providers) {
+    for (const provider of mod.providers) {
       if (typeof provider === 'function') {
         this.container.register(provider.name, (container) => new provider(container), { singleton: true });
       } else if (provider.provide && provider.useClass) {
@@ -192,15 +192,15 @@ export class NestIntegration {
         this.container.register(provider.provide, provider.useFactory, { singleton: true });
       }
     }
-    
+
     // Initialize controllers
-    for (const controllerClass of module.controllers) {
+    for (const controllerClass of mod.controllers) {
       const controller = new controllerClass(this.container);
       this.controllers.push(controller);
     }
     
     // Process imports
-    for (const importedModule of module.imports) {
+    for (const importedModule of mod.imports) {
       await this.initializeModule(importedModule);
     }
   }
