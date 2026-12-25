@@ -18,6 +18,7 @@ export interface JSONSchemaProperty {
   minimum?: number
   maximum?: number
   items?: JSONSchema
+  properties?: Record<string, JSONSchemaProperty>
 }
 
 export interface MCPTool {
